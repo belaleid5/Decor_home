@@ -1,5 +1,4 @@
 import 'package:decor_app/core/error/dio_excaeption.dart';
-import 'package:decor_app/core/error/faliure.dart';
 import 'package:decor_app/core/error/server_exceprion.dart';
 import 'package:decor_app/core/network/api_constant.dart';
 import 'package:decor_app/core/network/dio_client.dart';
@@ -42,10 +41,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       return AuthTokenModel.fromJson(response.data);
     } catch (error) {
-      final errorMessage = ErrorHandler.handle(error);
-      throw ServerException(
-        errorMessageModel: ErrorMessageModel(message:errorMessage),
-      );
+    
+     final message = ErrorHandler.handle(error);
+    throw ServerException(
+      errorMessageModel: ErrorMessageModel(message: message),
+    );
+    
     }
 
   }
@@ -81,9 +82,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
 
       return AuthTokenModel.fromJson(response.data);
-    } catch (error) {
-      final errorMessage = ErrorHandler.handle(error);
-      throw ServerFailure(errorMessage);
+    } on ServerException catch (error)  {
+     final message = ErrorHandler.handle(error);
+    throw ServerException(
+      errorMessageModel: ErrorMessageModel(message: message),
+    );
     }
   }
   

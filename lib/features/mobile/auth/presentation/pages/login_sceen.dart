@@ -1,5 +1,4 @@
 import 'package:decor_app/core/routing/app_router.dart';
-import 'package:decor_app/core/services/service_locator.dart';
 import 'package:decor_app/core/utils/app_color.dart';
 import 'package:decor_app/core/utils/enums.dart';
 import 'package:decor_app/core/widget/custom_toast_show.dart';
@@ -16,40 +15,37 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<AuthCubit>(),
-      child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-           CustomSliverAppBar(title: "Login"),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: BlocConsumer<AuthCubit, AuthState>(
-                listener: (context, state) {
-                  if (state.status == RequestState.error) {
-                    CustomToast.showError(
-                      " ${state.message} An unexpected error occurred. Please try again.",
-                    );
-
-                  }
-                  if (state.status == RequestState.loaded) {
-                    CustomToast.showSuccess("Login successful");
-                    Navigator.pushReplacementNamed(context, AppRouter.mainRoute);
-                  }
-                },
-                builder: (context, state) {
-                  return ModalProgressHUD(
-                    inAsyncCall:state.status == RequestState.loading,
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+         CustomSliverAppBar(title: "Login"),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: BlocConsumer<AuthCubit, AuthState>(
+              listener: (context, state) {
+                if (state.status == RequestState.error) {
+                  CustomToast.showError(
+                    " ${state.message} An unexpected error occurred. Please try again.",
+                  );
+    
+                }
+                if (state.status == RequestState.loaded) {
+                  CustomToast.showSuccess("Login successful");
+                  Navigator.pushReplacementNamed(context, AppRouter.mainRoute);
+                }
+              },
+              builder: (context, state) {
+                return ModalProgressHUD(
+                  inAsyncCall:state.status == RequestState.loading,
+                  color: AppColor.primaryColor,
+                  progressIndicator: const CircularProgressIndicator(
                     color: AppColor.primaryColor,
-                    progressIndicator: const CircularProgressIndicator(
-                      color: AppColor.primaryColor,
-                    ),
-                    child: LoginScreenBodyMobile());
-                },
-              ),
+                  ),
+                  child: LoginScreenBodyMobile());
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

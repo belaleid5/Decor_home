@@ -26,7 +26,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Decor App',
       onGenerateRoute: AppRouter.onGenerate,
-      initialRoute: AppRouter.splashRoute,
+      initialRoute: AppRouter.cartRoute,
     );
   }
 }

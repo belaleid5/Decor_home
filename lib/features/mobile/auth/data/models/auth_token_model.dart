@@ -11,12 +11,10 @@ class AuthTokenModel extends AuthTokenEntity {
   /// ✅ Parsing JSON Response from API
   factory AuthTokenModel.fromJson(Map<String, dynamic> json) {
     final user = json["user"];
-    final access = json['access'];
-    final refresh = json['refresh'];
+    final access = json['access_token']?? json['access'] ;
+    final refresh = json['refresh_token'] ?? json['refresh'];
 
-    if (user == null || access == null || refresh == null) {
-      throw Exception("Parsing failed: missing required fields in AuthTokenModel");
-    }
+   
 
     return AuthTokenModel(
       userName: user['username'] ?? '',
@@ -32,8 +30,8 @@ class AuthTokenModel extends AuthTokenEntity {
           "username": userName,
           "email": email,
         },
-        "access": accessToken,
-        "refresh": refreshToken,
+        "access_token": accessToken,
+        "refresh_token": refreshToken,
       };
 
   /// 🔁 Convert from domain entity to model

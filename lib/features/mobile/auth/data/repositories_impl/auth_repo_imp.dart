@@ -34,9 +34,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await local.cacheToken(result);
       return Right(result);
     } on ServerException catch (e) {
-      return Left(ServerFailure(e.errorMessageModel.toString()));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(e.errorMessageModel.message));
     }
   }
 
@@ -66,8 +64,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final result = await remote.refreshToken(refresh);
       await local.cacheToken(result);
       return Right(result);
-    } catch (e) {
-      return Left(ServerFailure("Refresh token failed: ${e.toString()}"));
+    } on ServerException catch (e) {
+      return Left(ServerFailure("Refresh token failed: ${e.errorMessageModel.message}"));
     }
   }
 
@@ -76,8 +74,8 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final token = await local.getAccessToken();
       return Right(token != null && token.isNotEmpty);
-    } catch (e) {
-      return Left(ServerFailure("Validate token failed: ${e.toString()}"));
+    } on ServerException catch (e) {
+      return Left(ServerFailure("Validate token failed: ${e.errorMessageModel.message}"));
     }
   }
 
@@ -86,8 +84,8 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await local.clearAuthData();
       return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure("Logout failed: ${e.toString()}"));
+    } on ServerException catch (e) {
+      return Left(ServerFailure("Logout failed: ${e.errorMessageModel.message}"));
     }
   }
 
@@ -96,8 +94,8 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final user = await local.getCachedUser();
       return Right(user);
-    } catch (e) {
-      return Left(ServerFailure("Get user failed: ${e.toString()}"));
+    } on ServerException catch (e) {
+      return Left(ServerFailure("Get user failed: ${e.errorMessageModel.message}"));
     }
   }
 }

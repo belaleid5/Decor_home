@@ -21,5 +21,10 @@ class ApiConstant {
   static const String register = '$baseUrl/register/';
   static const String login = '$baseUrl/login/';
   static const String logout = '$baseUrl/logout';
+  static const String addToCart = '$baseUrl/cart/add';
+  static const String getCart = '$baseUrl/cart';
+  static const String updateCart = '$baseUrl/cart/update';
+  static const String deleteItemFromCart = '$baseUrl/cart/delete';
+  static const String clearCart = '$baseUrl/cart/clear/';
 
 }

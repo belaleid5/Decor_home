@@ -7,9 +7,11 @@ import 'package:decor_app/features/mobile/auth/presentation/pages/forget_passwor
 import 'package:decor_app/features/mobile/auth/presentation/pages/login_sceen.dart';
 import 'package:decor_app/features/mobile/auth/presentation/pages/set_pasword.dart';
 import 'package:decor_app/features/mobile/auth/presentation/pages/sign_up_screen.dart';
+import 'package:decor_app/features/mobile/cart/presention/pages/cart_screen.dart';
 import 'package:decor_app/features/mobile/home/presentation/pages/main_screen.dart';
 import 'package:decor_app/features/mobile/search/presentation/pages/filter_search_screen.dart';
 import 'package:decor_app/features/mobile/search/presentation/pages/search_screen.dart';
+import 'package:decor_app/features/mobile/special_offers/presentaion/pages/special_offers_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -26,6 +28,8 @@ class AppRouter {
   static const mainRoute = "/home";
   static const searchRoute = "/search";
   static const filterSearchRoute = "/filterSearch";
+  static const specialOffersRoute = "/special_offers";
+  static const cartRoute = "/cart";
 
   //desktop routes
   static const loginDesRoute = '/loginDes';
@@ -48,7 +52,6 @@ class AppRouter {
         );
 
       case signUpRoute:
-       
         return MaterialPageRoute(
           builder:
               (_) => BlocProvider<AuthCubit>(
@@ -63,7 +66,23 @@ class AppRouter {
         );
 
       case loginRoute:
-        return MaterialPageRoute(builder: (_) => const LoginScreen());
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider<AuthCubit>(
+                create:
+                    (_) => AuthCubit(
+                      sl(),
+                      loginUseCase: sl<LoginUseCase>(),
+                      signUpUseCase: sl<SignUpUseCase>(),
+                    ),
+                child: const LoginScreen(),
+              ),
+        );
+
+
+       case specialOffersRoute:
+        return MaterialPageRoute(builder: (_) => const SpecialOffersScreen());
+   
 
       case forgetPasword:
         return MaterialPageRoute(builder: (_) => const ForgetPasswordScreen());
@@ -77,6 +96,13 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const MainScreen());
       case filterSearchRoute:
         return MaterialPageRoute(builder: (_) => const FilterSearchScreen());
+       
+       
+       case cartRoute:
+        return MaterialPageRoute(builder: (_) => const CartScreen());
+
+
+
 
       //desktop routing
       case loginDesRoute:

@@ -1,3 +1,4 @@
+import 'package:decor_app/core/utils/app_color.dart';
 import 'package:decor_app/core/utils/enums.dart';
 import 'package:decor_app/features/mobile/search/presentation/blocs/search_cubit.dart';
 import 'package:decor_app/features/mobile/search/presentation/blocs/search_state.dart';
@@ -15,7 +16,7 @@ class FilterSearchScreen extends StatelessWidget {
         child: BlocBuilder<SearchCubit, SearchState>(
           builder: (context, state) {
             if (state.apiSettingStatus == RequestState.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator(color: AppColor.primaryColor,));
             } else if (state.apiSettingStatus == RequestState.error) {
               return Center(child: Text(state.apiSettingErrorMessage));
             }

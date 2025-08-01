@@ -4,8 +4,9 @@ import 'package:decor_app/features/mobile/search/presentation/widgets/bottom_she
 import 'package:flutter/material.dart';
 
 class CustomAppBarSearch extends StatelessWidget {
-  const CustomAppBarSearch({super.key});
+  const CustomAppBarSearch({super.key, required this.titleAppBar});
 
+  final String titleAppBar;
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
@@ -15,7 +16,7 @@ class CustomAppBarSearch extends StatelessWidget {
       snap: true,
       centerTitle: true,
       title: Text(
-        'Auxiliary furniture',
+        titleAppBar,
         style: AppTextStyles.inter20(
           context,
         ).copyWith(color: AppColor.primaryColor),

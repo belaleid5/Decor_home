@@ -1,6 +1,7 @@
 import 'package:decor_app/core/functions/form_validators.dart';
 import 'package:decor_app/core/responsive/responsive_helper.dart';
 import 'package:decor_app/core/routing/app_router.dart';
+import 'package:decor_app/core/utils/app_color.dart';
 import 'package:decor_app/core/utils/app_images.dart';
 import 'package:decor_app/core/utils/app_text.dart';
 import 'package:decor_app/core/widget/adaptive_input_field.dart';
@@ -8,6 +9,7 @@ import 'package:decor_app/features/mobile/auth/domain/entities/auth_credentail_e
 import 'package:decor_app/features/mobile/auth/presentation/blocs/auth_cubit.dart';
 import 'package:decor_app/features/mobile/auth/presentation/widgets/custom_circule_avatr_icon.dart';
 import 'package:decor_app/features/mobile/auth/presentation/widgets/custom_elevated_butto.dart';
+import 'package:decor_app/features/mobile/auth/presentation/widgets/custom_pick_date.dart';
 import 'package:decor_app/features/mobile/auth/presentation/widgets/custom_title_text_form.dart';
 import 'package:decor_app/features/mobile/auth/presentation/widgets/go_to_sign_up_or_in.dart';
 import 'package:decor_app/features/mobile/auth/presentation/widgets/password_field.dart';
@@ -80,12 +82,8 @@ class _SignUpScreenBodyState extends State<SignUpScreenBody> {
             ),
             SizedBox(height: res.hp(0.7)),
             CustomTitleTextForm(title: "Date of birth"),
-            AdaptiveInputField(
-              validate: FormValidators.validateRequired,
-              hintText: "DD / MM /YYY",
-              controller: dateOfBirthController,
-              context: context,
-            ),
+            CustomPickDateWidget(dateOfBirthController: dateOfBirthController),
+
             SizedBox(height: res.hp(0.7)),
             CustomTitleTextForm(title: "Password"),
             PasswordField(
@@ -162,3 +160,5 @@ class _SignUpScreenBodyState extends State<SignUpScreenBody> {
     );
   }
 }
+
+

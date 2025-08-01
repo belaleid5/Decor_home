@@ -19,7 +19,7 @@ class SignUpScreen extends StatelessWidget {
       listener: (context, state) {
         if (state.status == RequestState.error) {
           CustomToast.showError(
-            "${state.message} An unexpected error occurred. Please try again.",
+          state.message,
           );
         }
     
