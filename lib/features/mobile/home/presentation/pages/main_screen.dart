@@ -1,5 +1,6 @@
 import 'package:decor_app/core/functions/build_bottmo_nav_bar.dart';
 import 'package:decor_app/core/services/service_locator.dart';
+import 'package:decor_app/features/mobile/cart/presention/controller/cart_cubit.dart';
 import 'package:decor_app/features/mobile/home/presentation/blocs/home_cubit.dart';
 import 'package:decor_app/features/mobile/home/presentation/pages/home_screen.dart';
 import 'package:decor_app/features/mobile/search/domain/entities/search_entity/search_params_entity.dart';
@@ -57,6 +58,12 @@ class _MainScreenState extends State<MainScreen> {
                   sl<SearchCubit>()
                     ..fetchApiSettings()
                     ..fetchSearchData(SearchParamsEntity()),
+        ),
+
+        BlocProvider<CartCubit>(
+          create:
+              (BuildContext context) =>
+                  sl<CartCubit>(),
         ),
       ],
       child: Scaffold(

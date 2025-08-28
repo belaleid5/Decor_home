@@ -1,4 +1,4 @@
-import 'package:decor_app/core/entity/product_entity.dart';
+import 'package:decor_app/core/entities/product_entity.dart';
 import 'package:decor_app/core/responsive/responsive_helper.dart';
 import 'package:decor_app/features/mobile/home/presentation/widgets/item_collection.dart';
 import 'package:flutter/material.dart';

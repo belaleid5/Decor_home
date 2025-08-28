@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:decor_app/core/entity/product_entity.dart';
+import 'package:decor_app/core/entities/product_entity.dart';
 import 'package:decor_app/core/error/faliure.dart';
 import 'package:decor_app/core/error/server_exceprion.dart';
 import 'package:decor_app/features/mobile/home/data/data_sources/remote_home_data_source.dart';

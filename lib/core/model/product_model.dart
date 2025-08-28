@@ -1,4 +1,4 @@
-import 'package:decor_app/core/entity/product_entity.dart';
+import 'package:decor_app/core/entities/product_entity.dart';
 
 class ProductModel extends ProductEntity {
   const ProductModel({

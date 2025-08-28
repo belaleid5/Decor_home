@@ -4,6 +4,7 @@ import 'package:decor_app/core/network/api_constant.dart';
 import 'package:decor_app/core/utils/app_color.dart';
 import 'package:decor_app/core/utils/app_text.dart';
 import 'package:decor_app/core/utils/enums.dart';
+import 'package:decor_app/features/mobile/cart/presention/controller/cart_cubit.dart';
 import 'package:decor_app/features/mobile/search/presentation/blocs/search_cubit.dart';
 import 'package:decor_app/features/mobile/search/presentation/blocs/search_state.dart';
 import 'package:flutter/material.dart';
@@ -131,19 +132,31 @@ class CustomSliverGridView extends StatelessWidget {
                           ),
                         ),
                         Row(
-                          children: [
-                             Icon(
-                                Icons.favorite_border,
-                                size: 18,
-                                color: AppColor.primaryColor,
-                              ),
-                            Icon(
-                                Icons.shopping_cart_outlined,
-                                size: 18,
-                                color: AppColor.primaryColor,
-                              ),
-                          ],
-                        ),
+  children: [
+    IconButton(
+      icon: const Icon(
+        Icons.favorite_border,
+        size: 18,
+        color: AppColor.primaryColor,
+      ),
+      onPressed: () {
+        // TODO: فعل الـ Favorite لاحقاً
+      },
+    ),
+    IconButton(
+  icon: const Icon(
+    Icons.shopping_cart_outlined,
+    size: 18,
+    color: AppColor.primaryColor,
+  ),
+  onPressed: () {
+    context.read<CartCubit>().addItem(item.id.toString(),  1);
+  },
+),
+
+  ],
+),
+
                       ],
                     ),
                   ),

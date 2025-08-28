@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:decor_app/core/error/faliure.dart';
 import 'package:decor_app/core/usecase/base_usecase.dart';
-import 'package:decor_app/features/mobile/cart/domain/entites/cart_entity.dart';
+import 'package:decor_app/features/mobile/cart/domain/entity/cart_entity.dart';
 import 'package:decor_app/features/mobile/cart/domain/repo/cart_repo.dart';
 
-class GetCartUseCase extends BaseUseCase<CartEntity, NoParams> {
+class GetCartUsecase implements BaseUseCase<CartEntity, NoParams> {
   final CartRepository repository;
 
-  GetCartUseCase(this.repository);
+  const GetCartUsecase(this.repository);
 
   @override
   Future<Either<Failure, CartEntity>> call(NoParams params) async {

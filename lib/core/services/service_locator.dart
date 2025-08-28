@@ -1,4 +1,5 @@
 import 'package:decor_app/core/network/dio_client.dart';
+import 'package:decor_app/core/network/internet_connection.dart';
 import 'package:decor_app/core/services/secure_storage_helper.dart';
 import 'package:decor_app/core/usecase/get_product.dart';
 import 'package:decor_app/features/mobile/auth/data/data_sources/auth_data_source.dart';
@@ -8,6 +9,17 @@ import 'package:decor_app/features/mobile/auth/domain/repositories/auth_repo.dar
 import 'package:decor_app/features/mobile/auth/domain/use_cases/create_user_usecase.dart';
 import 'package:decor_app/features/mobile/auth/domain/use_cases/login_user_usecase.dart';
 import 'package:decor_app/features/mobile/auth/presentation/blocs/auth_cubit.dart';
+import 'package:decor_app/features/mobile/cart/data/datasource/cart_local_datsource.dart';
+import 'package:decor_app/features/mobile/cart/data/datasource/cart_remote_datasource.dart';
+import 'package:decor_app/features/mobile/cart/data/repo_imp/cart_repo_imp.dart';
+import 'package:decor_app/features/mobile/cart/domain/repo/cart_repo.dart';
+import 'package:decor_app/features/mobile/cart/domain/usecase/add_to_cart.dart';
+import 'package:decor_app/features/mobile/cart/domain/usecase/clear_cart_usecase.dart';
+import 'package:decor_app/features/mobile/cart/domain/usecase/get_cart_usecase.dart';
+import 'package:decor_app/features/mobile/cart/domain/usecase/remove_from_cart_usecase.dart';
+import 'package:decor_app/features/mobile/cart/domain/usecase/update_cart_usecase.dart';
+import 'package:decor_app/features/mobile/cart/presention/controller/cart_cubit.dart';
+import 'package:decor_app/features/mobile/cart/presention/controller/product_detailes_cubit.dart';
 import 'package:decor_app/features/mobile/home/data/data_sources/remote_home_data_source.dart';
 import 'package:decor_app/features/mobile/home/data/repositories_impl/home_repository_imp.dart';
 import 'package:decor_app/features/mobile/home/domain/repositories/base_home_repository.dart';
@@ -29,73 +41,129 @@ import 'package:decor_app/features/mobile/search/presentation/blocs/search_cubit
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-
-
-
-
+import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 final GetIt sl = GetIt.instance;
-
-void setupServiceLocator() {
+void setupServiceLocator() async {
   // ✅ Flutter Secure Storage
-  sl.registerLazySingleton<FlutterSecureStorage>(() => const FlutterSecureStorage());
-// ✅ Dio
-sl.registerLazySingleton<Dio>(() => Dio());
-
-  // ✅ SecureStorageHelper (بيعتمد على FlutterSecureStorage)
+  final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
+  
+  // ✅ Core Dependencies
+  sl.registerLazySingleton<FlutterSecureStorage>(
+    () => const FlutterSecureStorage(),
+  );
+  sl.registerLazySingleton<Dio>(() => Dio());
   sl.registerLazySingleton<SecureStorageHelper>(() => SecureStorageHelper());
 
-  // ✅ Local Data Source - لازم يتسجل قبل DioClient
-  sl.registerLazySingleton<AuthLocalDataSource>(() => AuthLocalDataSourceImpl( secureStorage:sl(), ));
+  // ✅ Network Info
+  sl.registerLazySingleton<InternetConnectionChecker>(
+    () => InternetConnectionChecker.createInstance(
+      checkTimeout: const Duration(seconds: 10),
+      checkInterval: const Duration(seconds: 1),
+    ),
+  );
+  sl.registerLazySingleton<NetworkInfo>(
+    () => NetworkInfoImpl(sl<InternetConnectionChecker>()),
+  );
 
-  // ✅ DioClient (بيعتمد على local data source)
+  // ✅ Auth Layer
+  sl.registerLazySingleton<AuthLocalDataSource>(
+    () => AuthLocalDataSourceImpl(secureStorage: sl()),
+  );
   sl.registerLazySingleton<DioClient>(() => DioClient(sl()));
-
-  // ✅ Auth Remote Data Source (بيعتمد على DioClient)
-  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl());
-
-  // ✅ Auth Repository (بيعتمد على remote + local)
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl(), sl()));
-
-  // ✅ Auth UseCases
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(),
+  );
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SignUpUseCase>(() => SignUpUseCase(sl()));
   sl.registerLazySingleton<LoginUseCase>(() => LoginUseCase(sl()));
+  sl.registerLazySingleton<AuthCubit>(
+    () => AuthCubit(sl(), signUpUseCase: sl(), loginUseCase: sl()),
+  );
 
-
-  // ✅ Home Data Source
-  sl.registerLazySingleton<BaseHomeRemoteDataSource>(() => RemoteHomeRemoteDataSource());
-
-  // ✅ Home Repository
+  // ✅ Home Layer
+  
+  sl.registerLazySingleton<BaseHomeRemoteDataSource>(
+    () => RemoteHomeRemoteDataSource(),
+  );
   sl.registerLazySingleton<BaseHomeRepository>(
-          () => HomeRepositoryImp(baseHomeRemoteDataSource: sl()));
-
-  // ✅ Home Use Cases
-  sl.registerLazySingleton<GetSliderUseCase>(() => GetSliderUseCase(baseHomeRepository: sl()));
-  sl.registerLazySingleton<ProductUsecase>(() => ProductUsecase(baseHomeRepository: sl()));
+    () => HomeRepositoryImp(baseHomeRemoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<GetSliderUseCase>(
+    () => GetSliderUseCase(baseHomeRepository: sl()),
+  );
+  sl.registerLazySingleton<ProductUsecase>(
+    () => ProductUsecase(baseHomeRepository: sl()),
+  );
   sl.registerLazySingleton<CategoriesUsecase>(() => CategoriesUsecase(sl()));
-  sl.registerLazySingleton<BestSellerUsecase>(() => BestSellerUsecase(baseHomeRepository: sl()));
-
-  // ✅ Home Cubit
+  sl.registerLazySingleton<BestSellerUsecase>(
+    () => BestSellerUsecase(baseHomeRepository: sl()),
+  );
   sl.registerLazySingleton<HomeCubit>(() => HomeCubit(sl(), sl(), sl(), sl()));
 
-  // ✅ Search Data Sources
-  sl.registerLazySingleton<BaseSearchRemoteDataSource>(() => SearchRemoteDataSourceImpl());
-  sl.registerLazySingleton<BaseApiSettingRemoteDataSource>(() => ApiSettingRemoteDataSourceImpl());
+  // ✅ Search Layer
+  sl.registerLazySingleton<BaseSearchRemoteDataSource>(
+    () => SearchRemoteDataSourceImpl(),
+  );
+  sl.registerLazySingleton<BaseApiSettingRemoteDataSource>(
+    () => ApiSettingRemoteDataSourceImpl(),
+  );
+  sl.registerLazySingleton<BaseApiSettingRepo>(
+    () => ApiSettingRepoImpl(apiSettingRemoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<BaseSearchRepo>(
+    () => SearchRepoImpl(sl<Dio>(), searchRemoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<SearchUseCase>(
+    () => SearchUseCase(searchRepo: sl()),
+  );
+  sl.registerLazySingleton<ApiSettingUseCase>(
+    () => ApiSettingUseCase(apiSettingRepo: sl()),
+  );
+  sl.registerLazySingleton<SearchCubit>(
+    () => SearchCubit(searchUseCase: sl(), apiSettingUseCase: sl()),
+  );
 
-  // ✅ Search Repos
-  sl.registerLazySingleton<BaseApiSettingRepo>(() => ApiSettingRepoImpl(apiSettingRemoteDataSource: sl()));
-  sl.registerLazySingleton<BaseSearchRepo>(() => SearchRepoImpl(sl<Dio>(), searchRemoteDataSource: sl()));
-
-  // ✅ Search Use Cases
-  sl.registerLazySingleton<SearchUseCase>(() => SearchUseCase(searchRepo: sl()));
-  sl.registerLazySingleton<ApiSettingUseCase>(() => ApiSettingUseCase(apiSettingRepo: sl()));
-
-  // ✅ Search Cubit
-  sl.registerLazySingleton<SearchCubit>(() => SearchCubit(
-    searchUseCase: sl(),
-    apiSettingUseCase: sl(),
-  ));
-  sl.registerLazySingleton<AuthCubit>(() => AuthCubit(sl(),signUpUseCase: sl(), loginUseCase: sl()));
-
+  // ✅ Cart Layer - مرتب بدون تكرار
+  sl.registerLazySingleton<CartLocalDataSource>(
+    () => CartLocalDataSourceImpl(sharedPreferences: sl()),
+  );
+  sl.registerLazySingleton<CartRemoteDataSource>(
+    () => CartRemoteDataSourceImpl(),
+  );
+  sl.registerLazySingleton<CartRepository>(
+    () => CartRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+      networkInfo: sl(),
+    ),
+  );
+  
+  // Cart UseCases
+  sl.registerLazySingleton(() => GetCartUsecase(sl()));
+  sl.registerLazySingleton(() => AddToCartUseCase(sl()));
+  sl.registerLazySingleton(() => RemoveFromCartUsecase(sl()));
+  sl.registerLazySingleton(() => UpdateCartItemUsecase(sl()));
+  sl.registerLazySingleton(() => ClearCartUsecase(sl()));
+  
+  // Cart Cubits
+  sl.registerFactory(
+    () => CartCubit(
+      getCart: sl(),
+      addToCart: sl(),
+      removeFromCart: sl(),
+      updateCartItem: sl(),
+      clearCart: sl(),
+    ),
+  );
+  
+  sl.registerFactory(() => ProductDetailsCubit(sl()));
 }
+
+
+

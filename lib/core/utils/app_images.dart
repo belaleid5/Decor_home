@@ -15,6 +15,7 @@ static const String searchIcon = 'assets/icons/menu.svg';
 static const String facebookIconLogin = 'assets/icons/facebook_original.svg';
 
 static const String googleIconLogin = 'assets/icons/Google_Original.svg';
+static const String alejandrao = 'assets/icons/alejandraoPng.png';
 
 
 }

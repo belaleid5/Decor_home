@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:decor_app/core/entity/product_entity.dart';
+import 'package:decor_app/core/entities/product_entity.dart';
 import 'package:decor_app/core/usecase/base_usecase.dart';
 import 'package:decor_app/core/usecase/get_product.dart';
 import 'package:decor_app/core/utils/enums.dart';
